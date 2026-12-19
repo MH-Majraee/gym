@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برنامه تمرینی فول‌بادی | ۳ روز در هفته</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #f87171;
+      --border: #334155;
+      --cooldown-bg: rgba(56, 189, 248, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 20px 14px 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .alert-box {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+
+    #storageWarning {
+      display: none;
+    }
+
+    .guide-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--warning);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+
+    .guide-box h2 {
+      font-size: 1.05rem;
+      color: var(--warning);
+      margin-bottom: 10px;
+    }
+
+    .guide-box ul {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .guide-box li::before {
+      content: "• ";
+      color: var(--warning);
+      font-weight: bold;
+    }
+
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-header h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .progress-badge {
+      font-size: 0.82rem;
+      background: #0f172a;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-badge.done {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width 0.25s ease;
+    }
+
+    .exercise-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exercise-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid transparent;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .exercise-item:hover {
+      background: var(--card-hover);
+    }
+
+    .exercise-item.cooldown {
+      background: var(--cooldown-bg);
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .exercise-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .exercise-content {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .exercise-info {
+      flex: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .exercise-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      display: block;
+      transition: color 0.2s ease;
+    }
+
+    .exercise-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+      transition: color 0.2s ease;
+    }
+
+    .weight-input {
+      width: 86px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      text-align: center;
+      transition: border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .weight-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .weight-input::placeholder {
+      color: #64748b;
+    }
+
+    /* خط خوردن با CSS خالص (مستقل از جاوااسکریپت) */
+    .exercise-item input[type="checkbox"]:checked + .exercise-content .exercise-title,
+    .exercise-item input[type="checkbox"]:checked + .exercise-content .exercise-meta {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    .exercise-item:has(input[type="checkbox"]:checked) {
+      opacity: 0.72;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      background: transparent;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-week {
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-week.confirming {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: bold;
+    }
+
+    .btn-reset-all {
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .btn-reset-all.confirming {
+      background: var(--danger);
+      color: #0f172a;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>برنامه تمرینی فول‌بادی (عضله‌سازی)</h1>
+      <p>شنبه، دوشنبه و چهارشنبه | شروع ایمن پس از ریکاوری پا</p>
+    </header>
+
+    <div class="alert-box" id="jsWarning">
+      جاوااسکریپت در این حالت غیرفعال است (احتمالاً فایل مستقیم از فایل‌منیجر با آدرس <code>content://</code> باز شده). خط خوردن حرکت‌ها کار می‌کند، اما برای شمارنده و ذخیره دائمی وزنه‌ها فایل را روی GitHub Pages یا در اپ‌هایی مثل TrebEdit باز کن.
+    </div>
+
+    <div class="alert-box" id="storageWarning">
+      مرورگر در این آدرس اجازه ذخیره دائمی (`localStorage`) نمی‌دهد؛ با بستن صفحه اطلاعات پاک می‌شود. برای ذخیره دائمی، فایل را روی GitHub Pages یا سرور محلی باز کن.
+    </div>
+
+    <section class="guide-box">
+      <h2>قوانین اجرا (به‌ویژه هفته اول)</h2>
+      <ul>
+        <li><strong>شدت تمرین (۶۰ تا ۷۰٪ توان):</strong> در هفته اول به ناتوانی نرس؛ وزنه‌ای بردار که پایان هر ست ۲ تا ۳ تکرار اضافه در توان داشته باشی.</li>
+        <li><strong>وزنه ثابت و ثبت رکورد:</strong> وزنه ست‌های اصلی را ثبت کن؛ پایان هفته فقط تیک‌ها را پاک کن تا رکوردت برای هفته بعد بماند.</li>
+        <li><strong>مراقبت از پا:</strong> حرکات پا را با وزنه سبک و دامنه حرکتی کنترل‌شده اجرا کن.</li>
+      </ul>
+    </section>
+
+    <!-- شنبه -->
+    <section class="day-card" data-day="sat">
+      <div class="day-header">
+        <h2>شنبه</h2>
+        <span class="progress-badge" id="badge-sat">0 از 6</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-sat"></div></div>
+      <ul class="exercise-list">
+        <li class="exercise-item">
+          <input type="checkbox" id="sat-1" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="sat-1">
+              <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
+              <span class="exercise-meta">۱۰ دقیقه | هوازی سبک + موبیلیتی</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-1" placeholder="دقیقه" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="sat-2" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="sat-2">
+              <span class="exercise-title">اسکات دمبل یا گابلت اسکات</span>
+              <span class="exercise-meta">۳ ست × ۸ تا ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-2" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="sat-3" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="sat-3">
+              <span class="exercise-title">پرس سینه با دمبل</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-3" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="sat-4" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="sat-4">
+              <span class="exercise-title">زیربغل دمبل خم</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-4" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="sat-5" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="sat-5">
+              <span class="exercise-title">نشر جانب دمبل (سرشانه)</span>
+              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-5" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item cooldown">
+          <input type="checkbox" id="sat-6" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="sat-6">
+              <span class="exercise-title">سرد کردن (الزامی)</span>
+              <span class="exercise-meta">۵ تا ۱۰ دقیقه | کشش ایستا</span>
+            </label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- دوشنبه -->
+    <section class="day-card" data-day="mon">
+      <div class="day-header">
+        <h2>دوشنبه</h2>
+        <span class="progress-badge" id="badge-mon">0 از 6</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-mon"></div></div>
+      <ul class="exercise-list">
+        <li class="exercise-item">
+          <input type="checkbox" id="mon-1" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="mon-1">
+              <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
+              <span class="exercise-meta">۱۰ دقیقه | هوازی سبک + حرکات پویا</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-1" placeholder="دقیقه" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="mon-2" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="mon-2">
+              <span class="exercise-title">ددلیفت رومانیایی با دمبل</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-2" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="mon-3" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="mon-3">
+              <span class="exercise-title">پرس بالاسینه دمبل</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-3" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="mon-4" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="mon-4">
+              <span class="exercise-title">زیربغل سیم‌کش دست باز</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-4" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="mon-5" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="mon-5">
+              <span class="exercise-title">سوپرست جلوبازو + پشت‌بازو</span>
+              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-5" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item cooldown">
+          <input type="checkbox" id="mon-6" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="mon-6">
+              <span class="exercise-title">سرد کردن (الزامی)</span>
+              <span class="exercise-meta">۵ تا ۱۰ دقیقه | کشش آرام</span>
+            </label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- چهارشنبه -->
+    <section class="day-card" data-day="wed">
+      <div class="day-header">
+        <h2>چهارشنبه</h2>
+        <span class="progress-badge" id="badge-wed">0 از 6</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-wed"></div></div>
+      <ul class="exercise-list">
+        <li class="exercise-item">
+          <input type="checkbox" id="wed-1" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="wed-1">
+              <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
+              <span class="exercise-meta">۱۰ دقیقه | آماده‌سازی مفاصل</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-1" placeholder="دقیقه" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="wed-2" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="wed-2">
+              <span class="exercise-title">پرس پا دستگاه</span>
+              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-2" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="wed-3" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="wed-3">
+              <span class="exercise-title">پرس سرشانه دمبل نشسته</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-3" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="wed-4" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="wed-4">
+              <span class="exercise-title">قایقی سیم‌کش نشسته</span>
+              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-4" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="wed-5" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="wed-5">
+              <span class="exercise-title">پلانک</span>
+              <span class="exercise-meta">۳ ست × ۴۵ ثانیه</span>
+            </label>
+            <input type="number" inputmode="decimal" step="1" class="weight-input" data-weight-id="wed-5" placeholder="ثانیه" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item cooldown">
+          <input type="checkbox" id="wed-6" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="wed-6">
+              <span class="exercise-title">سرد کردن (الزامی)</span>
+              <span class="exercise-meta">۵ تا ۱۰ دقیقه | ریلکس کردن</span>
+            </label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn btn-week" id="resetTicksBtn">شروع هفته جدید (فقط پاک کردن تیک‌ها)</button>
+      <button type="button" class="btn btn-reset-all" id="resetAllBtn">پاک کردن کامل (تیک‌ها + وزنه‌ها)</button>
+    </div>
+  </div>
+
+  <script>
+    // مخفی کردن هشدار به محض اجرای موفق جاوااسکریپت
+    const jsWarning = document.getElementById("jsWarning");
+    if (jsWarning) jsWarning.style.display = "none";
+
+    const STORAGE_KEY = "fullbody_workout_tracker_v4";
+    let storageAvailable = true;
+
+    function testStorage() {
+      try {
+        const testKey = "__storage_test__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function loadState() {
+      if (!storageAvailable) return {};
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        storageAvailable = false;
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      if (!storageAvailable) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        storageAvailable = false;
+        document.getElementById("storageWarning").style.display = "block";
+      }
+    }
+
+    function updateProgress() {
+      document.querySelectorAll(".day-card").forEach((card) => {
+        const day = card.dataset.day;
+        const boxes = card.querySelectorAll('input[type="checkbox"]');
+        const checkedCount = Array.from(boxes).filter((b) => b.checked).length;
+        const total = boxes.length;
+        const percent = Math.round((checkedCount / total) * 100);
+
+        const badge = document.getElementById(`badge-${day}`);
+        const bar = document.getElementById(`bar-${day}`);
+
+        badge.textContent = `${checkedCount} از ${total}`;
+        badge.classList.toggle("done", checkedCount === total);
+        bar.style.width = `${percent}%`;
+      });
+    }
+
+    function attachConfirmButton(button, confirmText, onConfirm) {
+      const defaultText = button.textContent;
+      let timer = null;
+
+      button.addEventListener("click", () => {
+        if (!button.classList.contains("confirming")) {
+          button.classList.add("confirming");
+          button.textContent = confirmText;
+          timer = setTimeout(() => {
+            button.classList.remove("confirming");
+            button.textContent = defaultText;
+          }, 4000);
+          return;
+        }
+        clearTimeout(timer);
+        button.classList.remove("confirming");
+        button.textContent = defaultText;
+        onConfirm();
+      });
+    }
+
+    function init() {
+      storageAvailable = testS
