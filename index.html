@@ -55,20 +55,6 @@
       color: var(--muted);
     }
 
-    .alert-box {
-      background: rgba(248, 113, 113, 0.12);
-      border: 1px solid var(--danger);
-      color: #fecaca;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.85rem;
-      margin-bottom: 18px;
-    }
-
-    #storageWarning {
-      display: none;
-    }
-
     .guide-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -107,47 +93,14 @@
     }
 
     .day-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
     }
 
     .day-header h2 {
       font-size: 1.15rem;
       color: var(--accent);
-    }
-
-    .progress-badge {
-      font-size: 0.82rem;
-      background: #0f172a;
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .progress-badge.done {
-      color: var(--success);
-      border-color: var(--success);
-    }
-
-    .progress-bar-wrap {
-      width: 100%;
-      height: 6px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--success));
-      transition: width 0.25s ease;
     }
 
     .exercise-list {
@@ -237,7 +190,7 @@
       color: #64748b;
     }
 
-    /* خط خوردن با CSS خالص (مستقل از جاوااسکریپت) */
+    /* خط خوردن با CSS خالص */
     .exercise-item input[type="checkbox"]:checked + .exercise-content .exercise-title,
     .exercise-item input[type="checkbox"]:checked + .exercise-content .exercise-meta {
       text-decoration: line-through;
@@ -296,14 +249,6 @@
       <p>شنبه، دوشنبه و چهارشنبه | شروع ایمن پس از ریکاوری پا</p>
     </header>
 
-    <div class="alert-box" id="jsWarning">
-      جاوااسکریپت در این حالت غیرفعال است (احتمالاً فایل مستقیم از فایل‌منیجر با آدرس <code>content://</code> باز شده). خط خوردن حرکت‌ها کار می‌کند، اما برای شمارنده و ذخیره دائمی وزنه‌ها فایل را روی GitHub Pages یا در اپ‌هایی مثل TrebEdit باز کن.
-    </div>
-
-    <div class="alert-box" id="storageWarning">
-      مرورگر در این آدرس اجازه ذخیره دائمی (`localStorage`) نمی‌دهد؛ با بستن صفحه اطلاعات پاک می‌شود. برای ذخیره دائمی، فایل را روی GitHub Pages یا سرور محلی باز کن.
-    </div>
-
     <section class="guide-box">
       <h2>قوانین اجرا (به‌ویژه هفته اول)</h2>
       <ul>
@@ -314,12 +259,10 @@
     </section>
 
     <!-- شنبه -->
-    <section class="day-card" data-day="sat">
+    <section class="day-card">
       <div class="day-header">
         <h2>شنبه</h2>
-        <span class="progress-badge" id="badge-sat">0 از 6</span>
       </div>
-      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-sat"></div></div>
       <ul class="exercise-list">
         <li class="exercise-item">
           <input type="checkbox" id="sat-1" />
@@ -384,12 +327,10 @@
     </section>
 
     <!-- دوشنبه -->
-    <section class="day-card" data-day="mon">
+    <section class="day-card">
       <div class="day-header">
         <h2>دوشنبه</h2>
-        <span class="progress-badge" id="badge-mon">0 از 6</span>
       </div>
-      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-mon"></div></div>
       <ul class="exercise-list">
         <li class="exercise-item">
           <input type="checkbox" id="mon-1" />
@@ -454,12 +395,10 @@
     </section>
 
     <!-- چهارشنبه -->
-    <section class="day-card" data-day="wed">
+    <section class="day-card">
       <div class="day-header">
         <h2>چهارشنبه</h2>
-        <span class="progress-badge" id="badge-wed">0 از 6</span>
       </div>
-      <div class="progress-bar-wrap"><div class="progress-bar" id="bar-wed"></div></div>
       <ul class="exercise-list">
         <li class="exercise-item">
           <input type="checkbox" id="wed-1" />
@@ -530,11 +469,7 @@
   </div>
 
   <script>
-    // مخفی کردن هشدار به محض اجرای موفق جاوااسکریپت
-    const jsWarning = document.getElementById("jsWarning");
-    if (jsWarning) jsWarning.style.display = "none";
-
-    const STORAGE_KEY = "fullbody_workout_tracker_v4";
+    const STORAGE_KEY = "fullbody_workout_tracker_v5";
     let storageAvailable = true;
 
     function testStorage() {
@@ -565,25 +500,16 @@
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
         storageAvailable = false;
-        document.getElementById("storageWarning").style.display = "block";
       }
     }
 
-    function updateProgress() {
-      document.querySelectorAll(".day-card").forEach((card) => {
-        const day = card.dataset.day;
-        const boxes = card.querySelectorAll('input[type="checkbox"]');
-        const checkedCount = Array.from(boxes).filter((b) => b.checked).length;
-        const total = boxes.length;
-        const percent = Math.round((checkedCount / total) * 100);
-
-        const badge = document.getElementById(`badge-${day}`);
-        const bar = document.getElementById(`bar-${day}`);
-
-        badge.textContent = `${checkedCount} از ${total}`;
-        badge.classList.toggle("done", checkedCount === total);
-        bar.style.width = `${percent}%`;
-      });
+    function clearState() {
+      if (!storageAvailable) return;
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        storageAvailable = false;
+      }
     }
 
     function attachConfirmButton(button, confirmText, onConfirm) {
@@ -608,4 +534,66 @@
     }
 
     function init() {
-      storageAvailable = testS
+      storageAvailable = testStorage();
+      const state = loadState();
+
+      document.querySelectorAll(".exercise-item").forEach((item) => {
+        const checkbox = item.querySelector('input[type="checkbox"]');
+        const weightInput = item.querySelector(".weight-input");
+        const id = checkbox.id;
+
+        if (!state[id]) {
+          state[id] = { checked: false, weight: "" };
+        }
+
+        checkbox.checked = Boolean(state[id].checked);
+        if (weightInput && state[id].weight !== undefined) {
+          weightInput.value = state[id].weight;
+        }
+
+        checkbox.addEventListener("change", () => {
+          state[id].checked = checkbox.checked;
+          saveState(state);
+        });
+
+        if (weightInput) {
+          weightInput.addEventListener("input", (e) => {
+            state[id].weight = e.target.value;
+            saveState(state);
+          });
+        }
+      });
+
+      attachConfirmButton(
+        document.getElementById("resetTicksBtn"),
+        "مطمئنی؟ دوباره بزن (وزنه‌ها حفظ می‌شن)",
+        () => {
+          document.querySelectorAll('.exercise-item input[type="checkbox"]').forEach((checkbox) => {
+            checkbox.checked = false;
+            if (state[checkbox.id]) state[checkbox.id].checked = false;
+          });
+          saveState(state);
+        }
+      );
+
+      attachConfirmButton(
+        document.getElementById("resetAllBtn"),
+        "مطمئنی؟ دوباره بزن تا تیک‌ها و وزنه‌ها پاک بشن",
+        () => {
+          document.querySelectorAll(".exercise-item").forEach((item) => {
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            const weightInput = item.querySelector(".weight-input");
+            checkbox.checked = false;
+            if (weightInput) weightInput.value = "";
+            state[checkbox.id] = { checked: false, weight: "" };
+          });
+          saveState(state);
+        }
+      );
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
