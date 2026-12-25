@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>برنامه تمرینی فول‌بادی | ۳ روز در هفته</title>
+  <title>برنامه تمرینی PPL | ۳ روز در هفته</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -30,7 +30,7 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.7;
-      padding: 20px 14px 48px;
+      padding: 20px 14px 56px;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -45,14 +45,26 @@
     }
 
     header h1 {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       color: var(--accent);
       margin-bottom: 6px;
     }
 
     header p {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--muted);
+    }
+
+    .week-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
     .guide-box {
@@ -60,21 +72,21 @@
       border: 1px solid var(--border);
       border-right: 4px solid var(--warning);
       border-radius: 12px;
-      padding: 16px 18px;
-      margin-bottom: 24px;
+      padding: 15px 18px;
+      margin-bottom: 22px;
     }
 
     .guide-box h2 {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: var(--warning);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .guide-box ul {
       list-style: none;
       display: grid;
-      gap: 8px;
-      font-size: 0.9rem;
+      gap: 6px;
+      font-size: 0.88rem;
       color: #e2e8f0;
     }
 
@@ -89,18 +101,28 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .day-header {
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .day-header h2 {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       color: var(--accent);
+    }
+
+    .day-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     .exercise-list {
@@ -153,14 +175,14 @@
     }
 
     .exercise-title {
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 600;
       display: block;
       transition: color 0.2s ease;
     }
 
     .exercise-meta {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       display: block;
       margin-top: 2px;
@@ -175,7 +197,7 @@
       padding: 8px 6px;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       text-align: center;
       transition: border-color 0.2s ease;
       flex-shrink: 0;
@@ -206,17 +228,28 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin-top: 24px;
+      margin: 24px 0;
     }
 
     .btn {
       background: transparent;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-archive {
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .btn-archive.confirming {
+      background: var(--success);
+      color: #0f172a;
+      font-weight: bold;
     }
 
     .btn-week {
@@ -240,359 +273,389 @@
       color: #0f172a;
       font-weight: bold;
     }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .section-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .section-box h2 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .empty-msg {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.archive-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    details.archive-item summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    details.archive-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .archive-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .archive-body {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .archive-day-title {
+      font-size: 0.84rem;
+      color: var(--warning);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .archive-rows {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.84rem;
+    }
+
+    .archive-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+
+    .archive-val {
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .archive-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .restore-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .restore-panel.open {
+      display: block;
+    }
+
+    .restore-textarea {
+      width: 100%;
+      min-height: 110px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 8px;
+      resize: vertical;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--success);
+      min-height: 1.2em;
+    }
+
+    .status-toast.error {
+      color: var(--danger);
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>برنامه تمرینی فول‌بادی (عضله‌سازی)</h1>
-      <p>شنبه، دوشنبه و چهارشنبه | شروع ایمن پس از ریکاوری پا</p>
+      <h1>برنامه تمرینی Push / Pull / Legs</h1>
+      <p>شنبه، دوشنبه و چهارشنبه | فاز عضله‌سازی</p>
+      <div class="week-badge" id="weekBadge">هفته ۲</div>
     </header>
 
     <section class="guide-box">
-      <h2>قوانین اجرا (به‌ویژه هفته اول)</h2>
+      <h2>قوانین فاز جدید</h2>
       <ul>
-        <li><strong>شدت تمرین (۶۰ تا ۷۰٪ توان):</strong> در هفته اول به ناتوانی نرس؛ وزنه‌ای بردار که پایان هر ست ۲ تا ۳ تکرار اضافه در توان داشته باشی.</li>
-        <li><strong>وزنه ثابت و ثبت رکورد:</strong> وزنه ست‌های اصلی را ثبت کن؛ پایان هفته فقط تیک‌ها را پاک کن تا رکوردت برای هفته بعد بماند.</li>
-        <li><strong>مراقبت از پا:</strong> حرکات پا را با وزنه سبک و دامنه حرکتی کنترل‌شده اجرا کن.</li>
+        <li><strong>شدت و اضافه‌بار (RIR 1–2):</strong> وزنه‌ای انتخاب کن که پایان هر ست فقط ۱ تا ۲ تکرار با فرم صحیح در توان داشته باشی.</li>
+        <li><strong>استراحت بین ست‌ها:</strong> حرکات چندمفصلی (اسکات، پرس، زیربغل) ۹۰ تا ۱۲۰ ثانیه؛ حرکات تک‌مفصلی (بازو، نشر جانب، ساق) ۶۰ ثانیه.</li>
+        <li><strong>پایان هفته:</strong> دکمه «آرشیو این هفته و شروع هفته جدید» را بزن تا رکوردها در آرشیو ثبت شوند و وزنه‌ها برای مقایسه هفته بعد روی صفحه بمانند.</li>
       </ul>
     </section>
 
-    <!-- شنبه -->
-    <section class="day-card">
+    <!-- شنبه: Push -->
+    <section class="day-card" data-day-name="شنبه (فشار)">
       <div class="day-header">
-        <h2>شنبه</h2>
+        <h2>شنبه — روز فشار (Push)</h2>
+        <span class="day-subtitle">سینه، سرشانه، پشت‌بازو</span>
       </div>
       <ul class="exercise-list">
         <li class="exercise-item">
-          <input type="checkbox" id="sat-1" />
+          <input type="checkbox" id="push-1" />
           <div class="exercise-content">
-            <label class="exercise-info" for="sat-1">
+            <label class="exercise-info" for="push-1">
               <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
-              <span class="exercise-meta">۱۰ دقیقه | هوازی سبک + موبیلیتی</span>
+              <span class="exercise-meta">۱۰ دقیقه | هوازی سبک + موبیلیتی شانه</span>
             </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-1" placeholder="دقیقه" min="0" />
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="دقیقه" placeholder="دقیقه" min="0" />
           </div>
         </li>
         <li class="exercise-item">
-          <input type="checkbox" id="sat-2" />
+          <input type="checkbox" id="push-2" />
           <div class="exercise-content">
-            <label class="exercise-info" for="sat-2">
-              <span class="exercise-title">اسکات دمبل یا گابلت اسکات</span>
+            <label class="exercise-info" for="push-2">
+              <span class="exercise-title">پرس سینه با دمبل یا هالتر</span>
               <span class="exercise-meta">۳ ست × ۸ تا ۱۰ تکرار</span>
             </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-2" placeholder="وزنه (kg)" min="0" />
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
           </div>
         </li>
         <li class="exercise-item">
-          <input type="checkbox" id="sat-3" />
+          <input type="checkbox" id="push-3" />
           <div class="exercise-content">
-            <label class="exercise-info" for="sat-3">
-              <span class="exercise-title">پرس سینه با دمبل</span>
+            <label class="exercise-info" for="push-3">
+              <span class="exercise-title">پرس بالاسینه با دمبل</span>
               <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
             </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-3" placeholder="وزنه (kg)" min="0" />
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
           </div>
         </li>
         <li class="exercise-item">
-          <input type="checkbox" id="sat-4" />
+          <input type="checkbox" id="push-4" />
           <div class="exercise-content">
-            <label class="exercise-info" for="sat-4">
-              <span class="exercise-title">زیربغل دمبل خم</span>
-              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-4" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="sat-5" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="sat-5">
-              <span class="exercise-title">نشر جانب دمبل (سرشانه)</span>
-              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="sat-5" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item cooldown">
-          <input type="checkbox" id="sat-6" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="sat-6">
-              <span class="exercise-title">سرد کردن (الزامی)</span>
-              <span class="exercise-meta">۵ تا ۱۰ دقیقه | کشش ایستا</span>
-            </label>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <!-- دوشنبه -->
-    <section class="day-card">
-      <div class="day-header">
-        <h2>دوشنبه</h2>
-      </div>
-      <ul class="exercise-list">
-        <li class="exercise-item">
-          <input type="checkbox" id="mon-1" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="mon-1">
-              <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
-              <span class="exercise-meta">۱۰ دقیقه | هوازی سبک + حرکات پویا</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-1" placeholder="دقیقه" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="mon-2" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="mon-2">
-              <span class="exercise-title">ددلیفت رومانیایی با دمبل</span>
-              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-2" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="mon-3" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="mon-3">
-              <span class="exercise-title">پرس بالاسینه دمبل</span>
-              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-3" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="mon-4" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="mon-4">
-              <span class="exercise-title">زیربغل سیم‌کش دست باز</span>
-              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-4" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="mon-5" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="mon-5">
-              <span class="exercise-title">سوپرست جلوبازو + پشت‌بازو</span>
-              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="mon-5" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item cooldown">
-          <input type="checkbox" id="mon-6" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="mon-6">
-              <span class="exercise-title">سرد کردن (الزامی)</span>
-              <span class="exercise-meta">۵ تا ۱۰ دقیقه | کشش آرام</span>
-            </label>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <!-- چهارشنبه -->
-    <section class="day-card">
-      <div class="day-header">
-        <h2>چهارشنبه</h2>
-      </div>
-      <ul class="exercise-list">
-        <li class="exercise-item">
-          <input type="checkbox" id="wed-1" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="wed-1">
-              <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
-              <span class="exercise-meta">۱۰ دقیقه | آماده‌سازی مفاصل</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-1" placeholder="دقیقه" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="wed-2" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="wed-2">
-              <span class="exercise-title">پرس پا دستگاه</span>
-              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
-            </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-2" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="wed-3" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="wed-3">
+            <label class="exercise-info" for="push-4">
               <span class="exercise-title">پرس سرشانه دمبل نشسته</span>
               <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
             </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-3" placeholder="وزنه (kg)" min="0" />
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
           </div>
         </li>
         <li class="exercise-item">
-          <input type="checkbox" id="wed-4" />
+          <input type="checkbox" id="push-5" />
           <div class="exercise-content">
-            <label class="exercise-info" for="wed-4">
-              <span class="exercise-title">قایقی سیم‌کش نشسته</span>
+            <label class="exercise-info" for="push-5">
+              <span class="exercise-title">نشر جانب دمبل</span>
+              <span class="exercise-meta">۳ ست × ۱۲ تا ۱۵ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="push-6" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="push-6">
+              <span class="exercise-title">پشت‌بازو سیم‌کش طنابی یا میله</span>
               <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
             </label>
-            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-weight-id="wed-4" placeholder="وزنه (kg)" min="0" />
-          </div>
-        </li>
-        <li class="exercise-item">
-          <input type="checkbox" id="wed-5" />
-          <div class="exercise-content">
-            <label class="exercise-info" for="wed-5">
-              <span class="exercise-title">پلانک</span>
-              <span class="exercise-meta">۳ ست × ۴۵ ثانیه</span>
-            </label>
-            <input type="number" inputmode="decimal" step="1" class="weight-input" data-weight-id="wed-5" placeholder="ثانیه" min="0" />
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
           </div>
         </li>
         <li class="exercise-item cooldown">
-          <input type="checkbox" id="wed-6" />
+          <input type="checkbox" id="push-7" />
           <div class="exercise-content">
-            <label class="exercise-info" for="wed-6">
+            <label class="exercise-info" for="push-7">
               <span class="exercise-title">سرد کردن (الزامی)</span>
-              <span class="exercise-meta">۵ تا ۱۰ دقیقه | ریلکس کردن</span>
+              <span class="exercise-meta">۵ تا ۱۰ دقیقه | کشش سینه و سرشانه</span>
             </label>
           </div>
         </li>
       </ul>
     </section>
 
-    <div class="actions">
-      <button type="button" class="btn btn-week" id="resetTicksBtn">شروع هفته جدید (فقط پاک کردن تیک‌ها)</button>
-      <button type="button" class="btn btn-reset-all" id="resetAllBtn">پاک کردن کامل (تیک‌ها + وزنه‌ها)</button>
-    </div>
-  </div>
+    <!-- دوشنبه: Pull -->
+    <section class="day-card" data-day-name="دوشنبه (کشش)">
+      <div class="day-header">
+        <h2>دوشنبه — روز کشش (Pull)</h2>
+        <span class="day-subtitle">زیربغل، پشت، جلوبازو</span>
+      </div>
+      <ul class="exercise-list">
+        <li class="exercise-item">
+          <input type="checkbox" id="pull-1" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="pull-1">
+              <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
+              <span class="exercise-meta">۱۰ دقیقه | هوازی سبک + فعال‌سازی کتف</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="دقیقه" placeholder="دقیقه" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="pull-2" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="pull-2">
+              <span class="exercise-title">زیربغل سیم‌کش دست باز</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="pull-3" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="pull-3">
+              <span class="exercise-title">قایقی سیم‌کش نشسته</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تا ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="pull-4" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="pull-4">
+              <span class="exercise-title">زیربغل دمبل خم تک‌دست</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="pull-5" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="pull-5">
+              <span class="exercise-title">فیس‌پول با طناب (پشت سرشانه)</span>
+              <span class="exercise-meta">۳ ست × ۱۵ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="pull-6" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="pull-6">
+              <span class="exercise-title">جلوبازو دمبل یا هالتر EZ</span>
+              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item cooldown">
+          <input type="checkbox" id="pull-7" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="pull-7">
+              <span class="exercise-title">سرد کردن (الزامی)</span>
+              <span class="exercise-meta">۵ تا ۱۰ دقیقه | کشش پشت و بازو</span>
+            </label>
+          </div>
+        </li>
+      </ul>
+    </section>
 
-  <script>
-    const STORAGE_KEY = "fullbody_workout_tracker_v5";
-    let storageAvailable = true;
-
-    function testStorage() {
-      try {
-        const testKey = "__storage_test__";
-        window.localStorage.setItem(testKey, "1");
-        window.localStorage.removeItem(testKey);
-        return true;
-      } catch (err) {
-        return false;
-      }
-    }
-
-    function loadState() {
-      if (!storageAvailable) return {};
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (err) {
-        storageAvailable = false;
-        return {};
-      }
-    }
-
-    function saveState(state) {
-      if (!storageAvailable) return;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        storageAvailable = false;
-      }
-    }
-
-    function clearState() {
-      if (!storageAvailable) return;
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch (err) {
-        storageAvailable = false;
-      }
-    }
-
-    function attachConfirmButton(button, confirmText, onConfirm) {
-      const defaultText = button.textContent;
-      let timer = null;
-
-      button.addEventListener("click", () => {
-        if (!button.classList.contains("confirming")) {
-          button.classList.add("confirming");
-          button.textContent = confirmText;
-          timer = setTimeout(() => {
-            button.classList.remove("confirming");
-            button.textContent = defaultText;
-          }, 4000);
-          return;
-        }
-        clearTimeout(timer);
-        button.classList.remove("confirming");
-        button.textContent = defaultText;
-        onConfirm();
-      });
-    }
-
-    function init() {
-      storageAvailable = testStorage();
-      const state = loadState();
-
-      document.querySelectorAll(".exercise-item").forEach((item) => {
-        const checkbox = item.querySelector('input[type="checkbox"]');
-        const weightInput = item.querySelector(".weight-input");
-        const id = checkbox.id;
-
-        if (!state[id]) {
-          state[id] = { checked: false, weight: "" };
-        }
-
-        checkbox.checked = Boolean(state[id].checked);
-        if (weightInput && state[id].weight !== undefined) {
-          weightInput.value = state[id].weight;
-        }
-
-        checkbox.addEventListener("change", () => {
-          state[id].checked = checkbox.checked;
-          saveState(state);
-        });
-
-        if (weightInput) {
-          weightInput.addEventListener("input", (e) => {
-            state[id].weight = e.target.value;
-            saveState(state);
-          });
-        }
-      });
-
-      attachConfirmButton(
-        document.getElementById("resetTicksBtn"),
-        "مطمئنی؟ دوباره بزن (وزنه‌ها حفظ می‌شن)",
-        () => {
-          document.querySelectorAll('.exercise-item input[type="checkbox"]').forEach((checkbox) => {
-            checkbox.checked = false;
-            if (state[checkbox.id]) state[checkbox.id].checked = false;
-          });
-          saveState(state);
-        }
-      );
-
-      attachConfirmButton(
-        document.getElementById("resetAllBtn"),
-        "مطمئنی؟ دوباره بزن تا تیک‌ها و وزنه‌ها پاک بشن",
-        () => {
-          document.querySelectorAll(".exercise-item").forEach((item) => {
-            const checkbox = item.querySelector('input[type="checkbox"]');
-            const weightInput = item.querySelector(".weight-input");
-            checkbox.checked = false;
-            if (weightInput) weightInput.value = "";
-            state[checkbox.id] = { checked: false, weight: "" };
-          });
-          saveState(state);
-        }
-      );
-    }
-
-    init();
-  </script>
-</body>
-</html>
+    <!-- چهارشنبه: Legs & Core -->
+    <section class="day-card" data-day-name="چهارشنبه (پا و شکم)">
+      <div class="day-header">
+        <h2>چهارشنبه — روز پا و شکم (Legs)</h2>
+        <span class="day-subtitle">چهارسر، همسترینگ، ساق، میان‌تنه</span>
+      </div>
+      <ul class="exercise-list">
+        <li class="exercise-item">
+          <input type="checkbox" id="legs-1" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-1">
+              <span class="exercise-title">گرم کردن و آماده‌سازی مفاصل</span>
+              <span class="exercise-meta">۱۰ دقیقه | هوازی سبک + موبیلیتی لگن و زانو</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="دقیقه" placeholder="دقیقه" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="legs-2" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-2">
+              <span class="exercise-title">اسکات گابلت یا اسکات اسمیت</span>
+              <span class="exercise-meta">۳ ست × ۸ تا ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="legs-3" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-3">
+              <span class="exercise-title">پرس پا دستگاه</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تا ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="legs-4" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-4">
+              <span class="exercise-title">ددلیفت رومانیایی با دمبل</span>
+              <span class="exercise-meta">۳ ست × ۱۰ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="legs-5" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-5">
+              <span class="exercise-title">پشت‌پا دستگاه (خوابیده یا نشسته)</span>
+              <span class="exercise-meta">۳ ست × ۱۲ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="legs-6" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-6">
+              <span class="exercise-title">ساق پا ایس
