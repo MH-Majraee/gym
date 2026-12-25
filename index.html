@@ -658,4 +658,477 @@
           <input type="checkbox" id="legs-6" />
           <div class="exercise-content">
             <label class="exercise-info" for="legs-6">
-              <span class="exercise-title">ساق پا ایس
+                            <span class="exercise-title">ساق پا ایستاده یا دستگاه</span>
+              <span class="exercise-meta">۳ ست × ۱۵ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="0.5" class="weight-input" data-unit="kg" placeholder="وزنه (kg)" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item">
+          <input type="checkbox" id="legs-7" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-7">
+              <span class="exercise-title">پلانک یا کرانچ سیم‌کش</span>
+              <span class="exercise-meta">۳ ست × ۴۵ ثانیه / ۱۵ تکرار</span>
+            </label>
+            <input type="number" inputmode="decimal" step="1" class="weight-input" data-unit="ثانیه/kg" placeholder="ثانیه / kg" min="0" />
+          </div>
+        </li>
+        <li class="exercise-item cooldown">
+          <input type="checkbox" id="legs-8" />
+          <div class="exercise-content">
+            <label class="exercise-info" for="legs-8">
+              <span class="exercise-title">سرد کردن (الزامی)</span>
+              <span class="exercise-meta">۵ تا ۱۰ دقیقه | کشش همسترینگ و چهارسر</span>
+            </label>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn btn-archive" id="archiveWeekBtn">آرشیو این هفته و شروع هفته جدید</button>
+      <button type="button" class="btn btn-week" id="resetTicksBtn">فقط پاک کردن تیک‌ها</button>
+      <button type="button" class="btn btn-reset-all" id="resetCurrentBtn">پاک کردن تیک‌ها و وزنه‌های این هفته</button>
+    </div>
+
+    <!-- آرشیو هفته‌های قبلی -->
+    <section class="section-box">
+      <h2>آرشیو هفته‌های قبلی</h2>
+      <div id="archiveContainer" class="archive-list"></div>
+    </section>
+
+    <!-- بکاپ و بازیابی JSON -->
+    <section class="section-box">
+      <h2>بکاپ و بازیابی داده‌ها (JSON)</h2>
+      <div class="backup-actions">
+        <button type="button" class="btn btn-week btn-small" id="downloadJsonBtn">دانلود فایل JSON</button>
+        <button type="button" class="btn btn-week btn-small" id="copyJsonBtn">کپی متن بکاپ</button>
+        <button type="button" class="btn btn-archive btn-small" id="toggleRestoreBtn">بازیابی از بکاپ</button>
+      </div>
+      <div class="restore-panel" id="restorePanel">
+        <textarea id="restoreInput" class="restore-textarea" placeholder='متن JSON بکاپ را اینجا Paste کن...'></textarea>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-archive btn-small" id="applyRestoreBtn">اعمال بازیابی</button>
+          <label class="btn btn-week btn-small" for="restoreFileInput">انتخاب فایل JSON</label>
+          <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+      <div id="statusToast" class="status-toast"></div>
+    </section>
+  </div>
+
+  <script>
+    const OLD_V5_KEY = "fullbody_workout_tracker_v5";
+    const STORAGE_KEY = "ppl_workout_tracker_v6";
+
+    const V5_EXERCISE_MAP = {
+      "sat-1": { day: "شنبه", name: "گرم کردن و آماده‌سازی مفاصل", unit: "دقیقه" },
+      "sat-2": { day: "شنبه", name: "اسکات دمبل یا گابلت اسکات", unit: "kg" },
+      "sat-3": { day: "شنبه", name: "پرس سینه با دمبل", unit: "kg" },
+      "sat-4": { day: "شنبه", name: "زیربغل دمبل خم", unit: "kg" },
+      "sat-5": { day: "شنبه", name: "نشر جانب دمبل (سرشانه)", unit: "kg" },
+      "sat-6": { day: "شنبه", name: "سرد کردن (الزامی)", unit: "" },
+      "mon-1": { day: "دوشنبه", name: "گرم کردن و آماده‌سازی مفاصل", unit: "دقیقه" },
+      "mon-2": { day: "دوشنبه", name: "ددلیفت رومانیایی با دمبل", unit: "kg" },
+      "mon-3": { day: "دوشنبه", name: "پرس بالاسینه دمبل", unit: "kg" },
+      "mon-4": { day: "دوشنبه", name: "زیربغل سیم‌کش دست باز", unit: "kg" },
+      "mon-5": { day: "دوشنبه", name: "سوپرست جلوبازو + پشت‌بازو", unit: "kg" },
+      "mon-6": { day: "دوشنبه", name: "سرد کردن (الزامی)", unit: "" },
+      "wed-1": { day: "چهارشنبه", name: "گرم کردن و آماده‌سازی مفاصل", unit: "دقیقه" },
+      "wed-2": { day: "چهارشنبه", name: "پرس پا دستگاه", unit: "kg" },
+      "wed-3": { day: "چهارشنبه", name: "پرس سرشانه دمبل نشسته", unit: "kg" },
+      "wed-4": { day: "چهارشنبه", name: "قایقی سیم‌کش نشسته", unit: "kg" },
+      "wed-5": { day: "چهارشنبه", name: "پلانک", unit: "ثانیه" },
+      "wed-6": { day: "چهارشنبه", name: "سرد کردن (الزامی)", unit: "" }
+    };
+
+    let state = {
+      weekNumber: 2,
+      migratedFromV5: false,
+      current: {},
+      archives: []
+    };
+
+    function getPersianDate() {
+      try {
+        return new Intl.DateTimeFormat("fa-IR", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(new Date());
+      } catch (e) {
+        return new Date().toLocaleDateString();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById("statusToast");
+      el.textContent = message;
+      el.classList.toggle("error", isError);
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.textContent = "";
+      }, 4500);
+    }
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast("خطا در ذخیره اطلاعات در حافظه مرورگر.", true);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            weekNumber: parsed.weekNumber || 2,
+            migratedFromV5: Boolean(parsed.migratedFromV5),
+            current: parsed.current || {},
+            archives: Array.isArray(parsed.archives) ? parsed.archives : []
+          };
+        }
+      } catch (err) {
+        showToast("خطا در خواندن داده‌های ذخیره‌شده.", true);
+      }
+    }
+
+    function migrateOldV5IfPresent() {
+      if (state.migratedFromV5) return;
+      try {
+        const rawV5 = window.localStorage.getItem(OLD_V5_KEY);
+        if (!rawV5) {
+          state.migratedFromV5 = true;
+          saveState();
+          return;
+        }
+        const v5Data = JSON.parse(rawV5);
+        const items = [];
+        Object.keys(V5_EXERCISE_MAP).forEach((id) => {
+          const entry = v5Data[id];
+          if (entry && (entry.checked || (entry.weight && String(entry.weight).trim() !== ""))) {
+            const meta = V5_EXERCISE_MAP[id];
+            items.push({
+              day: meta.day,
+              name: meta.name,
+              weight: entry.weight ? String(entry.weight).trim() : "",
+              unit: meta.unit,
+              checked: Boolean(entry.checked)
+            });
+          }
+        });
+
+        if (items.length > 0) {
+          state.archives.unshift({
+            id: "v5_auto_" + Date.now(),
+            title: "هفته ۱ — فول‌بادی (آرشیو خودکار)",
+            date: getPersianDate(),
+            items
+          });
+        }
+        state.migratedFromV5 = true;
+        saveState();
+      } catch (err) {
+        state.migratedFromV5 = true;
+        saveState();
+      }
+    }
+
+    function updateWeekBadge() {
+      document.getElementById("weekBadge").textContent = "هفته " + state.weekNumber;
+    }
+
+    function syncInputsFromState() {
+      document.querySelectorAll(".exercise-item").forEach((item) => {
+        const checkbox = item.querySelector('input[type="checkbox"]');
+        const weightInput = item.querySelector(".weight-input");
+        const id = checkbox.id;
+        const saved = state.current[id] || { checked: false, weight: "" };
+        checkbox.checked = Boolean(saved.checked);
+        if (weightInput) {
+          weightInput.value = saved.weight !== undefined ? saved.weight : "";
+        }
+      });
+    }
+
+    function collectCurrentSnapshot() {
+      const items = [];
+      document.querySelectorAll(".day-card").forEach((card) => {
+        const dayName = card.dataset.dayName || "";
+        card.querySelectorAll(".exercise-item").forEach((item) => {
+          const checkbox = item.querySelector('input[type="checkbox"]');
+          const titleEl = item.querySelector(".exercise-title");
+          const weightInput = item.querySelector(".weight-input");
+          const weightVal = weightInput ? weightInput.value.trim() : "";
+          const unit = weightInput ? (weightInput.dataset.unit || "") : "";
+
+          if (checkbox.checked || weightVal !== "") {
+            items.push({
+              day: dayName,
+              name: titleEl ? titleEl.textContent.trim() : checkbox.id,
+              weight: weightVal,
+              unit,
+              checked: checkbox.checked
+            });
+          }
+        });
+      });
+      return items;
+    }
+
+    function renderArchives() {
+      const container = document.getElementById("archiveContainer");
+      container.innerHTML = "";
+
+      if (!state.archives.length) {
+        container.innerHTML = '<p class="empty-msg">هنوز هفته‌ای آرشیو نشده است. پایان هفته دکمه «آرشیو این هفته» را بزن.</p>';
+        return;
+      }
+
+      state.archives.forEach((arch, index) => {
+        const details = document.createElement("details");
+        details.className = "archive-item";
+        if (index === 0) details.open = true;
+
+        const grouped = {};
+        (arch.items || []).forEach((it) => {
+          if (!grouped[it.day]) grouped[it.day] = [];
+          grouped[it.day].push(it);
+        });
+
+        let bodyHtml = "";
+        Object.keys(grouped).forEach((day) => {
+          bodyHtml += `<div><div class="archive-day-title">${escapeHtml(day)}</div><ul class="archive-rows">`;
+          grouped[day].forEach((row) => {
+            const tick = row.checked ? "✓ " : "○ ";
+            const valText = row.weight ? `${escapeHtml(row.weight)} ${escapeHtml(row.unit || "")}`.trim() : "—";
+            bodyHtml += `<li class="archive-row"><span>${tick}${escapeHtml(row.name)}</span><span class="archive-val">${valText}</span></li>`;
+          });
+          bodyHtml += "</ul></div>";
+        });
+
+        details.innerHTML = `
+          <summary>
+            <span>${escapeHtml(arch.title)}</span>
+            <span class="archive-date">${escapeHtml(arch.date || "")}</span>
+          </summary>
+          <div class="archive-body">
+            ${bodyHtml || '<p class="empty-msg">رکوردی ثبت نشده است.</p>'}
+            <div class="archive-footer">
+              <button type="button" class="btn btn-reset-all btn-small" data-delete-archive="${escapeHtml(arch.id)}">حذف از آرشیو</button>
+            </div>
+          </div>
+        `;
+
+        const delBtn = details.querySelector("[data-delete-archive]");
+        attachConfirmButton(delBtn, "مطمئنی؟ دوباره بزن", () => {
+          state.archives = state.archives.filter((a) => a.id !== arch.id);
+          saveState();
+          renderArchives();
+          showToast("آیتم از آرشیو حذف شد.");
+        });
+
+        container.appendChild(details);
+      });
+    }
+
+    function attachConfirmButton(button, confirmText, onConfirm) {
+      const defaultText = button.textContent;
+      let timer = null;
+
+      button.addEventListener("click", () => {
+        if (!button.classList.contains("confirming")) {
+          button.classList.add("confirming");
+          button.textContent = confirmText;
+          timer = setTimeout(() => {
+            button.classList.remove("confirming");
+            button.textContent = defaultText;
+          }, 4000);
+          return;
+        }
+        clearTimeout(timer);
+        button.classList.remove("confirming");
+        button.textContent = defaultText;
+        onConfirm();
+      });
+    }
+
+    function applyRestoredJson(text) {
+      try {
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== "object" || !parsed.current || !Array.isArray(parsed.archives)) {
+          throw new Error("invalid");
+        }
+        state = {
+          weekNumber: parsed.weekNumber || 2,
+          migratedFromV5: true,
+          current: parsed.current,
+          archives: parsed.archives
+        };
+        saveState();
+        updateWeekBadge();
+        syncInputsFromState();
+        renderArchives();
+        document.getElementById("restorePanel").classList.remove("open");
+        document.getElementById("restoreInput").value = "";
+        showToast("بازیابی بکاپ با موفقیت انجام شد.");
+      } catch (err) {
+        showToast("فرمت JSON معتبر نیست. لطفاً فایل یا متن بکاپ درست وارد کن.", true);
+      }
+    }
+
+    function init() {
+      loadState();
+      migrateOldV5IfPresent();
+      updateWeekBadge();
+
+      document.querySelectorAll(".exercise-item").forEach((item) => {
+        const checkbox = item.querySelector('input[type="checkbox"]');
+        const weightInput = item.querySelector(".weight-input");
+        const id = checkbox.id;
+
+        if (!state.current[id]) {
+          state.current[id] = { checked: false, weight: "" };
+        }
+
+        checkbox.addEventListener("change", () => {
+          state.current[id].checked = checkbox.checked;
+          saveState();
+        });
+
+        if (weightInput) {
+          weightInput.addEventListener("input", (e) => {
+            state.current[id].weight = e.target.value;
+            saveState();
+          });
+        }
+      });
+
+      syncInputsFromState();
+      renderArchives();
+
+      attachConfirmButton(
+        document.getElementById("archiveWeekBtn"),
+        "مطمئنی؟ ذخیره در آرشیو و رفتن به هفته بعد",
+        () => {
+          const snapshot = collectCurrentSnapshot();
+          if (snapshot.length === 0) {
+            showToast("هیچ تیک یا وزنه‌ای برای آرشیو کردن در این هفته ثبت نشده است.", true);
+            return;
+          }
+          state.archives.unshift({
+            id: "week_" + Date.now(),
+            title: `هفته ${state.weekNumber} — PPL`,
+            date: getPersianDate(),
+            items: snapshot
+          });
+          state.weekNumber += 1;
+
+          document.querySelectorAll('.exercise-item input[type="checkbox"]').forEach((cb) => {
+            cb.checked = false;
+            if (state.current[cb.id]) state.current[cb.id].checked = false;
+          });
+
+          saveState();
+          updateWeekBadge();
+          renderArchives();
+          showToast(`هفته قبلی آرشیو شد و وارد هفته ${state.weekNumber} شدی (وزنه‌ها حفظ شدند).`);
+        }
+      );
+
+      attachConfirmButton(
+        document.getElementById("resetTicksBtn"),
+        "مطمئنی؟ فقط تیک‌ها پاک می‌شن",
+        () => {
+          document.querySelectorAll('.exercise-item input[type="checkbox"]').forEach((cb) => {
+            cb.checked = false;
+            if (state.current[cb.id]) state.current[cb.id].checked = false;
+          });
+          saveState();
+          showToast("تیک‌های این هفته پاک شدند.");
+        }
+      );
+
+      attachConfirmButton(
+        document.getElementById("resetCurrentBtn"),
+        "مطمئنی؟ تیک‌ها و وزنه‌های این هفته پاک می‌شن (آرشیو امن است)",
+        () => {
+          document.querySelectorAll(".exercise-item").forEach((item) => {
+            const cb = item.querySelector('input[type="checkbox"]');
+            const wi = item.querySelector(".weight-input");
+            cb.checked = false;
+            if (wi) wi.value = "";
+            state.current[cb.id] = { checked: false, weight: "" };
+          });
+          saveState();
+          showToast("تیک‌ها و وزنه‌های هفته جاری پاک شدند (آرشیو دست‌نخورده ماند).");
+        }
+      );
+
+      document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `workout-backup-week${state.weekNumber}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("فایل بکاپ JSON دانلود شد.");
+      });
+
+      document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+        const jsonStr = JSON.stringify(state, null, 2);
+        try {
+          await navigator.clipboard.writeText(jsonStr);
+          showToast("متن بکاپ JSON در کلیپ‌بورد کپی شد.");
+        } catch (err) {
+          const panel = document.getElementById("restorePanel");
+          const ta = document.getElementById("restoreInput");
+          panel.classList.add("open");
+          ta.value = jsonStr;
+          ta.select();
+          showToast("متن بکاپ داخل کادر پایین قرار گرفت؛ می‌تونی دستی کپیش کنی.");
+        }
+      });
+
+      document.getElementById("toggleRestoreBtn").addEventListener("click", () => {
+        document.getElementById("restorePanel").classList.toggle("open");
+      });
+
+      document.getElementById("applyRestoreBtn").addEventListener("click", () => {
+        const val = document.getElementById("restoreInput").value.trim();
+        if (!val) {
+          showToast("ابتدا متن بکاپ JSON را وارد کن.", true);
+          return;
+        }
+        applyRestoredJson(val);
+      });
+
+      document.getElementById("restoreFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => applyRestoredJson(reader.result);
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
